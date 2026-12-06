@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>100 Razones Para Volverlo a Intentar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-crema: #fbf7f2;
+      --bg-tarjeta: #ffffff;
+      --bg-suave: #f3eae0;
+      --terracota: #b85d43;
+      --terracota-oscuro: #964630;
+      --dorado: #c69c6d;
+      --dorado-claro: #e7d5be;
+      --texto-principal: #2c221e;
+      --texto-secundario: #6e5d56;
+      --borde: #e8ddd1;
+      --sombra: 0 14px 34px rgba(44, 34, 30, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-crema);
+      color: var(--texto-principal);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= PANTALLA SOBRE CERRADO (iOS SAFE) ================= */
+    #pantalla-sobre {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #fdfaf6 0%, #f1e6d8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+
+    #pantalla-sobre.oculto {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .sobre-subtitulo {
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--terracota);
+      margin-bottom: 10px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .sobre-titulo {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.9rem, 7vw, 2.6rem);
+      font-weight: 600;
+      color: var(--texto-principal);
+      margin-bottom: 28px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .sobre-contenedor {
+      position: relative;
+      width: min(340px, 88vw);
+      height: 220px;
+      background: #efe3d4;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(44, 34, 30, 0.16);
+      border: 1px solid #dfd0be;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1000px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sobre-solapa-inferior,
+    .sobre-solapa-superior,
+    .sobre-carta-interna {
+      pointer-events: none;
+    }
+
+    .sobre-solapa-inferior {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f6ede2 0%, #e7d7c3 100%);
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+      z-index: 3;
+    }
+
+    .sobre-solapa-superior {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 62%;
+      background: linear-gradient(180deg, #e5d2bc 0%, #dcc6ad 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+
+    .sobre-contenedor.abierto .sobre-solapa-superior {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .sobre-carta-interna {
+      position: absolute;
+      width: 88%;
+      height: 82%;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      z-index: 2;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+    }
+
+    .sobre-contenedor.abierto .sobre-carta-interna {
+      transform: translateY(-48px);
+    }
+
+    .sobre-carta-interna p {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: var(--texto-principal);
+    }
+
+    /* Botón Sello de Cera optimizado para toque en iPhone */
+    #btn-sello-cera {
+      position: relative;
+      z-index: 30;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 2px solid #e4be8e;
+      background: radial-gradient(circle at 32% 30%, #cf6f53 0%, #a3452c 72%, #7d311d 100%);
+      box-shadow: 0 8px 22px rgba(150, 70, 48, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.35);
+      color: #fdf6ec;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.25s ease, opacity 0.35s ease;
+      animation: latidoSello 2.2s infinite ease-in-out;
+    }
+
+    #btn-sello-cera:active {
+      transform: scale(0.92);
+    }
+
+    .sobre-contenedor.abierto #btn-sello-cera {
+      opacity: 0;
+      transform: scale(0.7);
+      pointer-events: none;
+    }
+
+    @keyframes latidoSello {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .sobre-indicacion {
+      margin-top: 24px;
+      font-size: 0.88rem;
+      color: var(--texto-secundario);
+      text-align: center;
+    }
+
+    /* ================= REPRODUCTOR FLOTANTE ================= */
+    #reproductor-flotante {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      right: 14px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--borde);
+      border-radius: 999px;
+      padding: 6px 14px 6px 8px;
+      box-shadow: 0 6px 20px rgba(44, 34, 30, 0.08);
+      max-width: calc(100vw - 28px);
+    }
+
+    #btn-musica {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--terracota);
+      color: #fff;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    #titulo-cancion-ui {
+      font-size: 0.78rem;
+      color: var(--texto-principal);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    /* ================= CONTENEDOR PRINCIPAL ================= */
+    .app-wrapper {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(64px + var(--safe-top)) 16px calc(40px + var(--safe-bottom));
+    }
+
+    header.portada {
+      text-align: center;
+      padding: 14px 6px 24px;
+    }
+
+    .etiqueta-aniversario {
+      display: inline-block;
+      background: var(--bg-suave);
+      color: var(--terracota);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--dorado-claro);
+      margin-bottom: 14px;
+    }
+
+    h1.titulo-principal {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.1rem, 8vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--texto-principal);
+      margin-bottom: 12px;
+    }
+
+    .subtitulo-portada {
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--texto-secundario);
+      max-width: 520px;
+      margin: 0 auto 22px;
+    }
+
+    /* Contador en tiempo real */
+    .contador-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 420px;
+      margin: 0 auto 10px;
+    }
+
+    .contador-caja {
+      background: var(--bg-tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 10px 4px;
+      box-shadow: 0 4px 12px rgba(44, 34, 30, 0.04);
+    }
+
+    .contador-numero {
+      display: block;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--terracota);
+      line-height: 1.1;
+    }
+
+    .contador-etiqueta {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--texto-secundario);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .fecha-fija-texto {
+      font-size: 0.8rem;
+      color: var(--texto-secundario);
+      margin-top: 8px;
+    }
+
+    /* Selector de modo */
+    .controles-modo {
+      display: flex;
+      background: var(--bg-suave);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--borde);
+      margin: 22px auto 20px;
+      max-width: 380px;
+    }
+
+    .btn-modo {
+      flex: 1;
+      min-height: 44px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--texto-secundario);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-modo.activo {
+      background: var(--bg-tarjeta);
+      color: var(--terracota);
+      box-shadow: 0 2px 8px rgba(44, 34, 30, 0.08);
+    }
+
+    /* ================= MODO TARJETA POR TARJETA ================= */
+    .progreso-contenedor {
+      margin-bottom: 14px;
+    }
+
+    .progreso-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--texto-secundario);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .progreso-barra {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-suave);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progreso-relleno {
+      height: 100%;
+      background: linear-gradient(90deg, var(--dorado), var(--terracota));
+      width: 1%;
+      transition: width 0.35s ease;
+    }
+
+    .tarjeta-razon {
+      background: var(--bg-tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 22px;
+      padding: 28px 22px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--sombra);
+      position: relative;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+      touch-action: pan-y;
+    }
+
+    .tarjeta-razon.modo-advertencia {
+      background: linear-gradient(180deg, #f9f3ed 0%, #f1e7dc 100%);
+      border-color: #d6c3b0;
+    }
+
+    .tarjeta-razon.modo-final {
+      background: linear-gradient(180deg, #fffdf9 0%, #f9efe3 100%);
+      border-color: var(--dorado);
+    }
+
+    .tarjeta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge-categoria {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--terracota);
+      background: var(--bg-suave);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .btn-fav {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--borde);
+      background: #fff;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .numero-razon-grande {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--dorado);
+      margin-bottom: 8px;
+    }
+
+    .texto-razon {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.55rem, 6vw, 2.05rem);
+      font-weight: 600;
+      line-height: 1.32;
+      color: var(--texto-principal);
+      margin-bottom: 14px;
+    }
+
+    .nota-razon {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--texto-secundario);
+    }
+
+    /* Botones de navegación inferior */
+    .navegacion-tarjetas {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-nav {
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--borde);
+      background: var(--bg-tarjeta);
+      color: var(--texto-principal);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-nav.primario {
+      background: var(--terracota);
+      color: #fff;
+      border-color: var(--terracota);
+    }
+
+    /* ================= BLOQUE DECISIÓN FINAL (3 BOTONES) ================= */
+    .decision-contenedor {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-decision {
+      width: 100%;
+      min-height: 52px;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .btn-decision:active {
+      transform: scale(0.98);
+    }
+
+    .btn-decision.opcion-si {
+      background: var(--terracota);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 8px 20px rgba(184, 93, 67, 0.28);
+    }
+
+    .btn-decision.opcion-pensar {
+      background: #ffffff;
+      color: var(--texto-principal);
+      border: 1.5px solid var(--dorado);
+    }
+
+    .btn-decision.opcion-no {
+      background: transparent;
+      color: var(--texto-secundario);
+      border: 1px solid var(--borde);
+    }
+
+    .respuesta-final-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid var(--dorado-claro);
+      text-align: center;
+      display: none;
+    }
+
+    .respuesta-final-box.visible {
+      display: block;
+      animation: aparecerSuave 0.45s ease;
+    }
+
+    .respuesta-final-box h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--terracota);
+      margin-bottom: 8px;
+    }
+
+    .respuesta-final-box p {
+      font-size: 0.93rem;
+      line-height: 1.6;
+      color: var(--texto-secundario);
+    }
+
+    .btn-whatsapp-extra {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      margin-top: 14px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #25d366;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* ================= MODO LISTA COMPLETA ================= */
+    #vista-lista {
+      display: none;
+    }
+
+    .filtros-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    #buscador-razones {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--borde);
+      background: #fff;
+      font-family: inherit;
+      font-size: 16px; /* Evita auto-zoom en iPhone Safari */
+      color: var(--texto-principal);
+    }
+
+    .chips-categorias {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chip-cat {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--borde);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--texto-secundario);
+      cursor: pointer;
+    }
+
+    .chip-cat.activo {
+      background: var(--terracota);
+      color: #fff;
+      border-color: var(--terracota);
+    }
+
+    .item-lista {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-lista-num {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--terracota);
+      min-width: 34px;
+    }
+
+    .item-lista-texto {
+      flex: 1;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--texto-principal);
+    }
+
+    /* ================= MODAL DE CONFIRMACIÓN ================= */
+    #modal-confirmacion {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(44, 34, 30, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #modal-confirmacion.abierto {
+      display: flex;
+    }
+
+    .modal-caja {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--borde);
+    }
+
+    .modal-caja h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.7rem;
+      color: var(--texto-principal);
+      margin-bottom: 10px;
+    }
+
+    .modal-caja p {
+      font-size: 0.93rem;
+      line-height: 1.55;
+      color: var(--texto-secundario);
+      margin-bottom: 20px;
+    }
+
+    .modal-botones {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes aparecerSuave {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Partículas / Confeti */
+    .particula-corazon {
+      position: fixed;
+      bottom: -30px;
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 9800;
+      animation: flotarArriba 3.4s ease-out forwards;
+    }
+
+    @keyframes flotarArriba {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-105vh) scale(1.35); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA 1: SOBRE CERRADO CON SELLO DE CERA -->
+  <div id="pantalla-sobre">
+    <span class="sobre-subtitulo">Un detalle especial para ti</span>
+    <h2 class="sobre-titulo" id="texto-destinataria">Para mi amor</h2>
+
+    <div class="sobre-contenedor" id="sobre-interactivo" role="button" tabindex="0" aria-label="Abrir sobre">
+      <div class="sobre-solapa-superior"></div>
+      <div class="sobre-carta-interna">
+        <p>"100 razones para volverlo a intentar..."</p>
+      </div>
+      <div class="sobre-solapa-inferior"></div>
+      <button type="button" id="btn-sello-cera" aria-label="Tocar sello de cera para abrir">❤</button>
+    </div>
+
+    <p class="sobre-indicacion">Toca el sello de cera para abrir tu carta</p>
+  </div>
+
+  <!-- REPRODUCTOR DE MÚSICA FLOTANTE -->
+  <div id="reproductor-flotante">
+    <button type="button" id="btn-musica" aria-label="Reproducir o pausar música">▶</button>
+    <span id="titulo-cancion-ui">Nuestra canción</span>
+  </div>
+  <audio id="audio-fondo" loop preload="auto"></audio>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="app-wrapper">
+    <header class="portada">
+      <span class="etiqueta-aniversario">Nuestro Primer Aniversario</span>
+      <h1 class="titulo-principal">100 razones para volverlo a intentar</h1>
+      <p class="subtitulo-portada">
+        Un año después de aquel 7 de diciembre de 2025, quise reunir en un solo lugar todo lo que somos, lo que aprendimos y todo lo que todavía nos falta vivir juntos.
+      </p>
+
+      <div class="contador-grid" aria-label="Tiempo juntos desde el 7 de diciembre de 2025">
+        <div class="contador-caja">
+          <span class="contador-numero" id="cnt-dias">365</span>
+          <span class="contador-etiqueta">Días</span>
+        </div>
+        <div class="contador-caja">
+          <span class="contador-numero" id="cnt-horas">00</span>
+          <span class="contador-etiqueta">Horas</span>
+        </div>
+        <div class="contador-caja">
+          <span class="contador-numero" id="cnt-minutos">00</span>
+          <span class="contador-etiqueta">Min</span>
+        </div>
+        <div class="contador-caja">
+          <span class="contador-numero" id="cnt-segundos">00</span>
+          <span class="contador-etiqueta">Seg</span>
+        </div>
+      </div>
+      <p class="fecha-fija-texto">Desde el 7 de diciembre de 2025</p>
+    </header>
+
+    <!-- SELECTOR DE MODO DE LECTURA -->
+    <div class="controles-modo">
+      <button type="button" class="btn-modo activo" id="tab-tarjetas">Tarjeta por tarjeta</button>
+      <button type="button" class="btn-modo" id="tab-lista">Lista completa</button>
+    </div>
+
+    <!-- VISTA 1: TARJETA POR TARJETA -->
+    <section id="vista-tarjetas">
+      <div class="progreso-contenedor">
+        <div class="progreso-info">
+          <span id="indicador-paso">Razón 1 de 100</span>
+          <span id="indicador-porcentaje">1%</span>
+        </div>
+        <div class="progreso-barra">
+          <div class="progreso-relleno" id="barra-progreso"></div>
+        </div>
+      </div>
+
+      <article class="tarjeta-razon" id="tarjeta-principal">
+        <div>
+          <div class="tarjeta-top">
+            <span class="badge-categoria" id="tarjeta-categoria">Por lo que somos</span>
+            <button type="button" class="btn-fav" id="btn-favorito-actual" aria-label="Guardar como favorita">🤍</button>
+          </div>
+          <div class="numero-razon-grande" id="tarjeta-numero">#01</div>
+          <h2 class="texto-razon" id="tarjeta-texto"></h2>
+          <p class="nota-razon" id="tarjeta-nota"></p>
+        </div>
+
+        <!-- Contenedor dinámico para la decisión final (paso 102) -->
+        <div id="bloque-decision-final" style="display: none;">
+          <div class="decision-contenedor" id="botones-decision">
+            <button type="button" class="btn-decision opcion-si" data-opcion="si">
+              Sí, quiero intentarlo contigo ❤️
+            </button>
+            <button type="button" class="btn-decision opcion-pensar" data-opcion="pensar">
+              Necesito pensarlo un poco más 🤍
+            </button>
+            <button type="button" class="btn-decision opcion-no" data-opcion="no">
+              Prefiero no volverlo a intentar 🕊️
+            </button>
+          </div>
+
+          <div class="respuesta-final-box" id="caja-respuesta-final">
+            <h3 id="respuesta-titulo"></h3>
+            <p id="respuesta-mensaje"></p>
+            <a id="link-whatsapp-final" class="btn-whatsapp-extra" href="#" target="_blank" rel="noopener" style="display: none;">
+              Contármelo por WhatsApp
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <div class="navegacion-tarjetas">
+        <button type="button" class="btn-nav" id="btn-anterior">← Anterior</button>
+        <button type="button" class="btn-nav" id="btn-aleatoria" aria-label="Razón al azar">🎲</button>
+        <button type="button" class="btn-nav primario" id="btn-siguiente">Siguiente →</button>
+      </div>
+    </section>
+
+    <!-- VISTA 2: LISTA COMPLETA -->
+    <section id="vista-lista">
+      <div class="filtros-lista">
+        <input type="search" id="buscador-razones" placeholder="Buscar una palabra o recuerdo..." />
+        <div class="chips-categorias" id="contenedor-chips"></div>
+      </div>
+      <div id="contenedor-lista-items"></div>
+    </section>
+  </main>
+
+  <!-- MODAL DE CONFIRMACIÓN ANTES DE ENVIAR RESPUESTA -->
+  <div id="modal-confirmacion" role="dialog" aria-modal="true">
+    <div class="modal-caja">
+      <h3 id="modal-titulo">¿Estás segura de tu respuesta?</h3>
+      <p id="modal-descripcion"></p>
+      <div class="modal-botones">
+        <button type="button" class="btn-decision opcion-si" id="btn-confirmar-modal">Sí, confirmar mi respuesta</button>
+        <button type="button" class="btn-decision opcion-no" id="btn-cancelar-modal">Volver a leer un momento</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIGURACIÓN PRINCIPAL (EDITA AQUÍ TUS DATOS)
+       ===================================================================== */
+    const FECHA_ANIVERSARIO = '2025-12-07T00:00:00';
+    const DESTINATARIA = 'Para mi amor';
+
+    // 1. Pega aquí el enlace de tu archivo MP3 en Dropbox (aunque termine en ?dl=0)
+    const URL_CANCION_DROPBOX = '';
+    const TITULO_CANCION = 'Nuestra canción ❤️';
+
+    // 2. Pega aquí tu URL de Formspree (ej: 'https://formspree.io/f/tu_codigo') para recibir aviso al correo
+    const URL_NOTIFICACION_CORREO = 'https://formspree.io/f/mbgyjyzr';
+
+    // 3. (Opcional) Tu WhatsApp con lada internacional sin "+" (ej: '5215512345678')
+    const TU_WHATSAPP = '';
+
+    /* =====================================================================
+       LISTA DE 100 RAZONES (PERSONALÍZALAS A TU GUSTO)
+       ===================================================================== */
+    const RAZONES = [
+      { cat: 'Por lo que somos', texto: 'Porque incluso en nuestros días más nublados, sigues siendo mi lugar favorito en el mundo.', nota: 'Contigo aprendí que el hogar no es una dirección, sino una persona.' },
+      { cat: 'Por lo que somos', texto: 'Por la forma en que nuestras miradas se entienden sin necesidad de decir una sola palabra.' },
+      { cat: 'Porque vales la pena', texto: 'Porque tu risa tiene el poder de arreglarme cualquier mal día en cuestión de segundos.' },
+      { cat: 'Los pequeños detalles', texto: 'Por cómo te emocionas con las cosas sencillas de la vida.' },
+      { cat: 'Nuestros momentos', texto: 'Por aquel 7 de diciembre de 2025 en que empezó esta historia que cambió mi vida.' },
+      { cat: 'Por el futuro', texto: 'Porque todavía nos quedan demasiados lugares por conocer juntos.' },
+      { cat: 'Por lo que somos', texto: 'Porque contigo aprendí a querer de una forma más paciente, más real y más sincera.' },
+      { cat: 'Porque vales la pena', texto: 'Por la nobleza de tu corazón y la manera en que cuidas a quienes amas.' },
+      { cat: 'Los pequeños detalles', texto: 'Por el sonido de tu voz cuando me cuentas cómo te fue en tu día.' },
+      { cat: 'Nuestros momentos', texto: 'Por todas las veces que nos quedamos hablando hasta tarde perdiendo la noción del tiempo.' },
+      { cat: 'Por lo que somos', texto: 'Porque incluso cuando no estamos de acuerdo, prefiero resolverlo contigo que estar bien con alguien más.' },
+      { cat: 'Porque vales la pena', texto: 'Porque admiro tu fuerza, tus ganas de salir adelante y todo lo que luchas por tus metas.' },
+      { cat: 'Los pequeños detalles', texto: 'Por la paz que siento cada vez que me abrazas fuerte.' },
+      { cat: 'Nuestros momentos', texto: 'Por los mensajes de buenos días que cambiaban el ritmo de toda mi mañana.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero estar ahí para aplaudir cada uno de tus próximos logros.' },
+      { cat: 'Por lo que somos', texto: 'Porque me haces querer ser una mejor persona todos los días.' },
+      { cat: 'Porque vales la pena', texto: 'Por la luz tan bonita que llevas dentro y que contagias sin darte cuenta.' },
+      { cat: 'Los pequeños detalles', texto: 'Por cómo se iluminan tus ojos cuando hablas de algo que te apasiona.' },
+      { cat: 'Nuestros momentos', texto: 'Por cada mensaje inesperado que me sacó una sonrisa en medio de la rutina.' },
+      { cat: 'Por el futuro', texto: 'Porque nuestra mejor etapa todavía no ha llegado, apenas estamos empezando.' },
+      { cat: 'Por lo que somos', texto: 'Porque contigo puedo ser cien por ciento yo mismo, sin máscaras ni miedos.' },
+      { cat: 'Porque vales la pena', texto: 'Porque eres auténtica, única y jamás intentas ser alguien que no eres.' },
+      { cat: 'Los pequeños detalles', texto: 'Por la calidez de tu mano encajando perfectamente con la mía.' },
+      { cat: 'Nuestros momentos', texto: 'Por las comidas compartidas que supieron a gloria solo por estar frente a ti.' },
+      { cat: 'Por el futuro', texto: 'Por todas las fotos que todavía nos falta tomarnos juntos.' },
+      { cat: 'Por lo que somos', texto: 'Porque los errores del pasado nos enseñaron exactamente cómo cuidarnos mejor hoy.' },
+      { cat: 'Porque vales la pena', texto: 'Por tu sensibilidad y empatía hacia los demás.' },
+      { cat: 'Los pequeños detalles', texto: 'Por tus gestos tiernos cuando estás distraída o concentrada.' },
+      { cat: 'Nuestros momentos', texto: 'Por las canciones que ahora me recuerdan automáticamente a ti.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero construir contigo recuerdos que dentro de diez años nos hagan sonreír.' },
+      { cat: 'Por lo que somos', texto: 'Porque el cariño que siento por ti no es costumbre: es una elección que tomo cada día.' },
+      { cat: 'Porque vales la pena', texto: 'Porque tienes la capacidad de convertir un día cualquiera en una fecha especial.' },
+      { cat: 'Los pequeños detalles', texto: 'Por cada "avísame cuando llegues" que demuestra cuánto te importo.' },
+      { cat: 'Nuestros momentos', texto: 'Por los silencios cómodos donde basta con estar cerca para sentirlo todo.' },
+      { cat: 'Por el futuro', texto: 'Porque me encantaría celebrar muchos aniversarios más a tu lado.' },
+      { cat: 'Por lo que somos', texto: 'Porque hemos demostrado que lo nuestro es más fuerte que cualquier malentendido.' },
+      { cat: 'Porque vales la pena', texto: 'Por tu inteligencia y la forma tan especial en que ves el mundo.' },
+      { cat: 'Los pequeños detalles', texto: 'Por tu aroma que se queda grabado en mi ropa y en mi memoria.' },
+      { cat: 'Nuestros momentos', texto: 'Por las caminatas sin prisa en las que lo único importante era ir juntos.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero ser tu apoyo en los días buenos y tu refugio en los días difíciles.' },
+      { cat: 'Por lo que somos', texto: 'Porque contigo entendí que amar también es aprender a escuchar y ceder con humildad.' },
+      { cat: 'Porque vales la pena', texto: 'Porque nadie más me inspira la ternura que me inspiras tú.' },
+      { cat: 'Los pequeños detalles', texto: 'Por la forma en que dices mi nombre.' },
+      { cat: 'Nuestros momentos', texto: 'Por cada despedida que siempre nos dejó con ganas de vernos cinco minutos más.' },
+      { cat: 'Por el futuro', texto: 'Por todos los planes improvisados que todavía nos esperan.' },
+      { cat: 'Por lo que somos', texto: 'Porque nuestra historia tiene una magia que no se encuentra dos veces en la vida.' },
+      { cat: 'Porque vales la pena', texto: 'Por tu honestidad, incluso cuando decir la verdad cuesta trabajo.' },
+      { cat: 'Los pequeños detalles', texto: 'Por tus abrazos por sorpresa que reinician mi mundo.' },
+      { cat: 'Nuestros momentos', texto: 'Por los momentos difíciles que superamos y que nos hicieron más maduros.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero seguir descubriendo nuevas facetas tuyas con el paso de los años.' },
+      { cat: 'Por lo que somos', texto: 'Porque cuando pienso en mi futuro, tu sonrisa siempre aparece en la imagen.' },
+      { cat: 'Porque vales la pena', texto: 'Porque eres una mujer increíble en toda la extensión de la palabra.' },
+      { cat: 'Los pequeños detalles', texto: 'Por la paciencia que has tenido conmigo mientras aprendo a amarte mejor.' },
+      { cat: 'Nuestros momentos', texto: 'Por las tardes en las que el tiempo parecía detenerse cuando estábamos juntos.' },
+      { cat: 'Por el futuro', texto: 'Porque nos debemos una versión más fuerte, más tranquila y más feliz de nosotros.' },
+      { cat: 'Por lo que somos', texto: 'Porque lo que sentimos sigue vivo, intacto y con ganas de crecer.' },
+      { cat: 'Porque vales la pena', texto: 'Por tu valentía para volver a abrir el corazón.' },
+      { cat: 'Los pequeños detalles', texto: 'Por cada mirada cómplice en medio de mucha gente.' },
+      { cat: 'Nuestros momentos', texto: 'Por los primeros nervios cuando apenas nos estábamos conociendo.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero cumplir contigo las promesas que quedaron pendientes.' },
+      { cat: 'Por lo que somos', texto: 'Porque contigo aprendí que pedir perdón y empezar de nuevo es un acto de amor, no de debilidad.' },
+      { cat: 'Porque vales la pena', texto: 'Por la dulzura con la que tratas lo que te importa.' },
+      { cat: 'Los pequeños detalles', texto: 'Por la pasión que le pones a todo lo que haces.' },
+      { cat: 'Nuestros momentos', texto: 'Por cada vez que nos apoyamos cuando alguno sentía que no podía más.' },
+      { cat: 'Por el futuro', texto: 'Porque todavía tenemos pendiente nuestra mejor aventura.' },
+      { cat: 'Por lo que somos', texto: 'Porque mi corazón sigue eligiéndote a ti por encima de cualquier duda.' },
+      { cat: 'Porque vales la pena', texto: 'Porque haces que el amor se sienta real, humano y profundo.' },
+      { cat: 'Los pequeños detalles', texto: 'Por tus ocurrencias que siempre me toman por sorpresa.' },
+      { cat: 'Nuestros momentos', texto: 'Por las pláticas profundas sobre la vida, nuestros miedos y nuestros sueños.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero demostrar con hechos, no solo con palabras, todo lo que vales para mí.' },
+      { cat: 'Por lo que somos', texto: 'Porque somos un gran equipo cuando remamos hacia el mismo lado.' },
+      { cat: 'Porque vales la pena', texto: 'Por tu capacidad de perdonar y mirar hacia adelante.' },
+      { cat: 'Los pequeños detalles', texto: 'Por la tranquilidad que me da escuchar tu respiración cerca.' },
+      { cat: 'Nuestros momentos', texto: 'Por cada fecha especial que compartimos en estos primeros 365 días.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero ver cómo creces y cumples todo lo que te propones.' },
+      { cat: 'Por lo que somos', texto: 'Porque contigo descubrí que el verdadero cariño se demuestra en los momentos complicados.' },
+      { cat: 'Porque vales la pena', texto: 'Porque eres mi persona favorita para compartir tanto una gran noticia como un día difícil.' },
+      { cat: 'Los pequeños detalles', texto: 'Por tus besos que siempre se sienten como la primera vez.' },
+      { cat: 'Nuestros momentos', texto: 'Por todas las veces que nos reímos hasta que nos dolió el estómago.' },
+      { cat: 'Por el futuro', texto: 'Porque merecemos darnos la oportunidad de hacerlo aún mejor esta vez.' },
+      { cat: 'Por lo que somos', texto: 'Porque nuestra conexión va mucho más allá de lo superficial.' },
+      { cat: 'Porque vales la pena', texto: 'Por la paz y la alegría que traes a mi vida desde que llegaste.' },
+      { cat: 'Los pequeños detalles', texto: 'Por cada detalle tuyo que guardo con cariño en mi memoria.' },
+      { cat: 'Nuestros momentos', texto: 'Por cómo hemos evolucionado desde aquel primer día hasta hoy.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero despertar sabiendo que seguimos caminando juntos.' },
+      { cat: 'Por lo que somos', texto: 'Porque ningún orgullo vale más que perder lo bonito que tenemos.' },
+      { cat: 'Porque vales la pena', texto: 'Porque vales cada esfuerzo, cada kilómetro y cada minuto.' },
+      { cat: 'Los pequeños detalles', texto: 'Por la forma en que me haces sentir querido y valorado.' },
+      { cat: 'Nuestros momentos', texto: 'Por todo este primer año que, con luces y sombras, fue el mejor de mi vida.' },
+      { cat: 'Por el futuro', texto: 'Porque lo mejor de nuestra historia apenas se está escribiendo.' },
+      { cat: 'Por lo que somos', texto: 'Porque cuando estoy contigo siento que estoy exactamente donde debo estar.' },
+      { cat: 'Porque vales la pena', texto: 'Por tu corazón tan bonito que merece ser cuidado con todo el amor del mundo.' },
+      { cat: 'Los pequeños detalles', texto: 'Por cada sonrisa que me regalas incluso cuando estás cansada.' },
+      { cat: 'Nuestros momentos', texto: 'Por los recuerdos que hoy me hacen sonreír mientras escribo cada una de estas líneas.' },
+      { cat: 'Por el futuro', texto: 'Porque quiero seguir aprendiendo a amarte en cada etapa de nuestras vidas.' },
+      { cat: 'Por lo que somos', texto: 'Porque tú y yo sabemos lo especial que es lo que sentimos cuando dejamos el miedo atrás.' },
+      { cat: 'Porque vales la pena', texto: 'Porque no hay nadie en este mundo con quien preferiría intentarlo.' },
+      { cat: 'Los pequeños detalles', texto: 'Por ser mi calma en medio del ruido de todos los días.' },
+      { cat: 'Nuestros momentos', texto: 'Por estos 365 días que me confirmaron que eres tú.' },
+      { cat: 'Por el futuro', texto: 'Porque te amo, porque cumplimos un año y porque daría lo que fuera por volverlo a intentar contigo.', nota: 'Feliz primer aniversario, mi amor.' }
+    ];
+
+    /* =====================================================================
+       LÓGICA DE LA APLICACIÓN
+       ===================================================================== */
+    document.getElementById('texto-destinataria').textContent = DESTINATARIA;
+    document.getElementById('titulo-cancion-ui').textContent = TITULO_CANCION;
+
+    // 1. Sobre cerrado + Audio compatible con iOS Safari y Dropbox
+    const pantallaSobre = document.getElementById('pantalla-sobre');
+    const sobreInteractivo = document.getElementById('sobre-interactivo');
+    const btnSelloCera = document.getElementById('btn-sello-cera');
+    const audioFondo = document.getElementById('audio-fondo');
+    const btnMusica = document.getElementById('btn-musica');
+    let sobreAbierto = false;
+    let musicaActiva = false;
+    let audioCtx = null;
+    let intervaloCajaMusical = null;
+
+    function convertirLinkDropbox(url) {
+      if (!url) return '';
+      return url.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('?dl=0', '').replace('&dl=0', '');
+    }
+
+    const urlAudioFinal = convertirLinkDropbox(URL_CANCION_DROPBOX);
+    if (urlAudioFinal) {
+      audioFondo.src = urlAudioFinal;
+    }
+
+    function iniciarCajaMusicalRespaldo() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const notas = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25];
+        let idx = 0;
+        clearInterval(intervaloCajaMusical);
+        intervaloCajaMusical = setInterval(() => {
+          if (!musicaActiva) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notas[idx % notas.length];
+          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 1.15);
+          idx++;
+        }, 900);
+      } catch (e) {}
+    }
+
+    function activarMusica() {
+      musicaActiva = true;
+      btnMusica.textContent = '⏸';
+      try {
+        if (urlAudioFinal) {
+          audioFondo.play().catch(() => {});
+        } else {
+          iniciarCajaMusicalRespaldo();
+        }
+      } catch (e) {}
+    }
+
+    function pausarMusica() {
+      musicaActiva = false;
+      btnMusica.textContent = '▶';
+      try {
+        if (urlAudioFinal) audioFondo.pause();
+        clearInterval(intervaloCajaMusical);
+      } catch (e) {}
+    }
+
+    btnMusica.addEventListener('click', () => {
+      if (musicaActiva) pausarMusica();
+      else activarMusica();
+    });
+
+    function abrirSobre(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (sobreAbierto) return;
+      sobreAbierto = true;
+      sobreInteractivo.classList.add('abierto');
+      activarMusica();
+      setTimeout(() => {
+        pantallaSobre.classList.add('oculto');
+      }, 950);
+    }
+
+    btnSelloCera.addEventListener('touchend', abrirSobre, { passive: false });
+    btnSelloCera.addEventListener('click', abrirSobre);
+    sobreInteractivo.addEventListener('click', abrirSobre);
+
+    // 2. Contador en tiempo real desde 7 de diciembre de 2025
+    const inicioTs = new Date(FECHA_ANIVERSARIO).getTime();
+    function actualizarContador() {
+      const ahora = Date.now();
+      const diff = Math.max(0, ahora - inicioTs);
+      const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const horas = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutos = Math.floor((diff / (1000 * 60)) % 60);
+      const segundos = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cnt-dias').textContent = dias;
+      document.getElementById('cnt-horas').textContent = String(horas).padStart(2, '0');
+      document.getElementById('cnt-minutos').textContent = String(minutos).padStart(2, '0');
+      document.getElementById('cnt-segundos').textContent = String(segundos).padStart(2, '0');
+    }
+    actualizarContador();
+    setInterval(actualizarContador, 1000);
+
+    // 3. Estado de tarjetas (0..99 = 100 razones, 100 = 1 razón para no intentarlo, 101 = Carta final)
+    let pasoActual = 0;
+    const TOTAL_PASOS = RAZONES.length + 2; // 102 pasos
+    let favoritas = JSON.parse(localStorage.getItem('razones_favoritas_v1') || '[]');
+
+    const tarjetaPrincipal = document.getElementById('tarjeta-principal');
+    const tarjetaCategoria = document.getElementById('tarjeta-categoria');
+    const tarjetaNumero = document.getElementById('tarjeta-numero');
+    const tarjetaTexto = document.getElementById('tarjeta-texto');
+    const tarjetaNota = document.getElementById('tarjeta-nota');
+    const btnFavActual = document.getElementById('btn-favorito-actual');
+    const bloqueDecisionFinal = document.getElementById('bloque-decision-final');
+    const btnAnterior = document.getElementById('btn-anterior');
+    const btnSiguiente = document.getElementById('btn-siguiente');
+    const indicadorPaso = document.getElementById('indicador-paso');
+    const indicadorPorcentaje = document.getElementById('indicador-porcentaje');
+    const barraProgreso = document.getElementById('barra-progreso');
+
+    function renderizarPaso() {
+      tarjetaPrincipal.classList.remove('modo-advertencia', 'modo-final');
+      bloqueDecisionFinal.style.display = 'none';
+      btnFavActual.style.display = 'flex';
+
+      const pct = Math.round(((pasoActual + 1) / TOTAL_PASOS) * 100);
+      barraProgreso.style.width = pct + '%';
+      indicadorPorcentaje.textContent = pct + '%';
+
+      if (pasoActual < RAZONES.length) {
+        const item = RAZONES[pasoActual];
+        indicadorPaso.textContent = `Razón ${pasoActual + 1} de ${RAZONES.length}`;
+        tarjetaCategoria.textContent = item.cat;
+        tarjetaNumero.textContent = '#' + String(pasoActual + 1).padStart(2, '0');
+        tarjetaTexto.textContent = item.texto;
+        tarjetaNota.textContent = item.nota || '';
+        btnFavActual.textContent = favoritas.includes(pasoActual) ? '❤️' : '🤍';
+        btnSiguiente.textContent = pasoActual === RAZONES.length - 1 ? 'Continuar →' : 'Siguiente →';
+        btnSiguiente.disabled = false;
+      } else if (pasoActual === RAZONES.length) {
+        // Paso 101: 1 razón para no volverlo a intentar
+        tarjetaPrincipal.classList.add('modo-advertencia');
+        btnFavActual.style.display = 'none';
+        indicadorPaso.textContent = 'Antes de llegar al final...';
+        tarjetaCategoria.textContent = 'Sinceridad ante todo';
+        tarjetaNumero.textContent = '1 razón para NO volverlo a intentar';
+        tarjetaTexto.textContent = 'Porque volverlo a intentar no significa borrar lo que dolió, sino aceptar que requerirá paciencia, madurez y esfuerzo real de los dos cuando vengan días difíciles.';
+        tarjetaNota.textContent = 'No quiero prometerte perfección, sino compromiso de hacerlo mejor cada día. Si aun sabiendo esto quieres dar el paso, avanza a la última tarjeta.';
+        btnSiguiente.textContent = 'Ir a la carta final →';
+        btnSiguiente.disabled = false;
+      } else {
+        // Paso 102: Carta final y 3 botones
+        tarjetaPrincipal.classList.add('modo-final');
+        btnFavActual.style.display = 'none';
+        indicadorPaso.textContent = 'Regalo especial • Primer aniversario';
+        tarjetaCategoria.textContent = '7 de diciembre de 2026';
+        tarjetaNumero.textContent = 'Feliz primer año, mi amor';
+        tarjetaTexto.textContent = 'Después de 100 razones para quedarme y 1 verdad para pensarlo bien, la decisión más importante es tuya.';
+        tarjetaNota.textContent = 'Sea cual sea tu respuesta, gracias por haber hecho de este último año el más inolvidable de mi vida.';
+        bloqueDecisionFinal.style.display = 'block';
+        btnSiguiente.textContent = 'Final';
+        btnSiguiente.disabled = true;
+      }
+
+      btnAnterior.disabled = pasoActual === 0;
+    }
+
+    btnFavActual.addEventListener('click', () => {
+      if (pasoActual >= RAZONES.length) return;
+      if (favoritas.includes(pasoActual)) {
+        favoritas = favoritas.filter(i => i !== pasoActual);
+      } else {
+        favoritas.push(pasoActual);
+      }
+      localStorage.setItem('razones_favoritas_v1', JSON.stringify(favoritas));
+      renderizarPaso();
+    });
+
+    btnAnterior.addEventListener('click', () => {
+      if (pasoActual > 0) {
+        pasoActual--;
+        renderizarPaso();
+      }
+    });
+
+    btnSiguiente.addEventListener('click', () => {
+      if (pasoActual < TOTAL_PASOS - 1) {
+        pasoActual++;
+        renderizarPaso();
+      }
+    });
+
+    document.getElementById('btn-aleatoria').addEventListener('click', () => {
+      pasoActual = Math.floor(Math.random() * RAZONES.length);
+      renderizarPaso();
+    });
+
+    // Soporte swipe táctil en iPhone
+    let touchStartX = 0;
+    tarjetaPrincipal.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    tarjetaPrincipal.addEventListener('touchend', e => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diffX) > 55) {
+        if (diffX < 0 && pasoActual < TOTAL_PASOS - 1) {
+          pasoActual++;
+          renderizarPaso();
+        } else if (diffX > 0 && pasoActual > 0) {
+          pasoActual--;
+          renderizarPaso();
+        }
+      }
+    }, { passive: true });
+
+    // 4. Sistema de 3 botones + Modal de confirmación + Aviso Formspree
+    const modalConfirmacion = document.getElementById('modal-confirmacion');
+    const modalTitulo = document.getElementById('modal-titulo');
+    const modalDescripcion = document.getElementById('modal-descripcion');
+    const btnConfirmarModal = document.getElementById('btn-confirmar-modal');
+    const btnCancelarModal = document.getElementById('btn-cancelar-modal');
+    let opcionSeleccionada = null;
+
+    const CONFIG_OPCIONES = {
+      si: {
+        modalTitulo: '¿Segura que quieres volverlo a intentar?',
+        modalDesc: 'Al confirmar, me llegará un aviso de que quieres que empecemos este nuevo capítulo juntos ❤️',
+        etiquetaCorreo: 'SÍ, QUIERO INTENTARLO CONTIGO ❤️',
+        tituloFinal: '¡Feliz primer aniversario, mi amor! ❤️',
+        mensajeFinal: 'Me haces la persona más feliz del mundo. Prometo cuidar lo nuestro, escucharte siempre y hacer que este nuevo comienzo valga cada segundo.',
+        whatsappTexto: 'Hola mi amor, acabo de leer las 100 razones y mi respuesta es SÍ, quiero volverlo a intentar contigo ❤️',
+        celebrar: true
+      },
+      pensar: {
+        modalTitulo: '¿Confirmas que necesitas pensarlo un poco más?',
+        modalDesc: 'Tómate todo el tiempo que necesites, sin ninguna presión. Me llegará tu respuesta con mucho respeto.',
+        etiquetaCorreo: 'NECESITO PENSARLO UN POCO MÁS 🤍',
+        tituloFinal: 'Tómate todo tu tiempo 🤍',
+        mensajeFinal: 'No hay prisa ni presión. Valoro muchísimo tu sinceridad y aquí voy a estar cuando te sientas lista para platicar.',
+        whatsappTexto: 'Hola, acabo de leer las 100 razones. Gracias por el detalle, necesito pensarlo un poco más y luego platicamos 🤍',
+        celebrar: false
+      },
+      no: {
+        modalTitulo: '¿Confirmas que prefieres no volverlo a intentar?',
+        modalDesc: 'Respeto completamente tu decisión. Al confirmar, recibiré tu respuesta en paz y con gratitud.',
+        etiquetaCorreo: 'PREFIERO NO VOLVERLO A INTENTAR 🕊️',
+        tituloFinal: 'Gracias por tu honestidad y por este año 🕊️',
+        mensajeFinal: 'Respeto tu decisión con todo mi corazón. Me quedo con lo más bonito que vivimos y siempre te voy a desear lo mejor en tu vida.',
+        whatsappTexto: 'Hola, acabo de leer las 100 razones. Agradezco mucho el detalle, pero prefiero que no lo volvamos a intentar 🕊️',
+        celebrar: false
+      }
+    };
+
+    document.querySelectorAll('.btn-decision[data-opcion]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        opcionSeleccionada = btn.getAttribute('data-opcion');
+        const cfg = CONFIG_OPCIONES[opcionSeleccionada];
+        modalTitulo.textContent = cfg.modalTitulo;
+        modalDescripcion.textContent = cfg.modalDesc;
+        modalConfirmacion.classList.add('abierto');
+      });
+    });
+
+    btnCancelarModal.addEventListener('click', () => {
+      modalConfirmacion.classList.remove('abierto');
+    });
+
+    function lanzarCorazones() {
+      const emojis = ['❤️', '✨', '🤎', '🥂', '💫'];
+      for (let i = 0; i < 28; i++) {
+        setTimeout(() => {
+          const el = document.createElement('span');
+          el.className = 'particula-corazon';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = Math.random() * 94 + 'vw';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3500);
+        }, i * 110);
+      }
+    }
+
+    function enviarNotificacionCorreo(cfg) {
+      if (!URL_NOTIFICACION_CORREO) return;
+      fetch(URL_NOTIFICACION_CORREO, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          asunto: 'Respuesta - 100 razones para volverlo a intentar',
+          decision: cfg.etiquetaCorreo,
+          fecha_hora: new Date().toLocaleString('es-MX')
+        })
+      }).catch(() => {});
+    }
+
+    btnConfirmarModal.addEventListener('click', () => {
+      if (!opcionSeleccionada) return;
+      const cfg = CONFIG_OPCIONES[opcionSeleccionada];
+      modalConfirmacion.classList.remove('abierto');
+
+      enviarNotificacionCorreo(cfg);
+
+      document.getElementById('botones-decision').style.display = 'none';
+      const cajaFinal = document.getElementById('caja-respuesta-final');
+      document.getElementById('respuesta-titulo').textContent = cfg.tituloFinal;
+      document.getElementById('respuesta-mensaje').textContent = cfg.mensajeFinal;
+
+      const linkWa = document.getElementById('link-whatsapp-final');
+      if (TU_WHATSAPP) {
+        linkWa.href = `https://wa.me/${TU_WHATSAPP}?text=${encodeURIComponent(cfg.whatsappTexto)}`;
+        linkWa.style.display = 'inline-flex';
+      }
+
+      cajaFinal.classList.add('visible');
+      if (cfg.celebrar) lanzarCorazones();
+    });
+
+    // 5. Vista Lista Completa y Tabs
+    const tabTarjetas = document.getElementById('tab-tarjetas');
+    const tabLista = document.getElementById('tab-lista');
+    const vistaTarjetas = document.getElementById('vista-tarjetas');
+    const vistaLista = document.getElementById('vista-lista');
+    const buscadorRazones = document.getElementById('buscador-razones');
+    const contenedorChips = document.getElementById('contenedor-chips');
+    const contenedorListaItems = document.getElementById('contenedor-lista-items');
+    let categoriaFiltro = 'Todas';
+
+    const categoriasUnicas = ['Todas', 'Favoritas ❤️', ...new Set(RAZONES.map(r => r.cat))];
+    categoriasUnicas.forEach(cat => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip-cat' + (cat === 'Todas' ? ' activo' : '');
+      chip.textContent = cat;
+      chip.addEventListener('click', () => {
+        categoriaFiltro = cat;
+        document.querySelectorAll('.chip-cat').forEach(c => c.classList.remove('activo'));
+        chip.classList.add('activo');
+        renderizarLista();
+      });
+      contenedorChips.appendChild(chip);
+    });
+
+    function renderizarLista() {
+      const q = buscadorRazones.value.toLowerCase().trim();
+      contenedorListaItems.innerHTML = '';
+
+      RAZONES.forEach((item, idx) => {
+        const coincideCat =
+          categoriaFiltro === 'Todas' ||
+          (categoriaFiltro === 'Favoritas ❤️' && favoritas.includes(idx)) ||
+          item.cat === categoriaFiltro;
+        const coincideTexto = !q || item.texto.toLowerCase().includes(q) || (item.nota && item.nota.toLowerCase().includes(q));
+
+        if (coincideCat && coincideTexto) {
+          const div = document.createElement('div');
+          div.className = 'item-lista';
+          div.innerHTML = `
+            <span class="item-lista-num">#${String(idx + 1).padStart(2, '0')}</span>
+            <p class="item-lista-texto">${item.texto}</p>
+          `;
+          div.addEventListener('click', () => {
+            pasoActual = idx;
+            tabTarjetas.click();
+          });
+          contenedorListaItems.appendChild(div);
+        }
+      });
+    }
+
+    buscadorRazones.addEventListener('input', renderizarLista);
+
+    tabTarjetas.addEventListener('click', () => {
+      tabTarjetas.classList.add('activo');
+      tabLista.classList.remove('activo');
+      vistaTarjetas.style.display = 'block';
+      vistaLista.style.display = 'none';
+      renderizarPaso();
+    });
+
+    tabLista.addEventListener('click', () => {
+      tabLista.classList.add('activo');
+      tabTarjetas.classList.remove('activo');
+      vistaLista.style.display = 'block';
+      vistaTarjetas.style.display = 'none';
+      renderizarLista();
+    });
+
+    renderizarPaso();
+  </script>
+</body>
+</html>
