@@ -249,7 +249,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 155px;
+      max-width: 165px;
     }
 
     /* ================= CONTENEDOR PRINCIPAL ================= */
@@ -478,6 +478,79 @@
       color: var(--texto-secundario);
     }
 
+    /* ================= POLAROID + NOTA DE VOZ EN CARTA FINAL ================= */
+    .polaroid-marco {
+      background: #ffffff;
+      padding: 12px 12px 22px;
+      border-radius: 6px;
+      border: 1px solid #e6dcd1;
+      box-shadow: 0 12px 28px rgba(44, 34, 30, 0.12);
+      max-width: 275px;
+      margin: 20px auto 16px;
+      transform: rotate(-1.5deg);
+      text-align: center;
+    }
+
+    .polaroid-marco img {
+      width: 100%;
+      aspect-ratio: 4 / 4.2;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+      background: var(--bg-suave);
+    }
+
+    .polaroid-pie {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--texto-principal);
+      margin-top: 12px;
+    }
+
+    .nota-voz-box {
+      margin: 16px auto 6px;
+      max-width: 340px;
+      text-align: center;
+    }
+
+    .btn-nota-voz {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 999px;
+      border: 1.5px solid var(--terracota);
+      background: #fff8f3;
+      color: var(--terracota-oscuro);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 14px rgba(184, 93, 67, 0.12);
+      transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+    }
+
+    .btn-nota-voz.reproduciendo {
+      background: var(--terracota);
+      color: #ffffff;
+    }
+
+    .btn-nota-voz:active {
+      transform: scale(0.98);
+    }
+
+    .nota-voz-hint {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--texto-secundario);
+      margin-top: 6px;
+    }
+
     /* Botones de navegación inferior */
     .navegacion-tarjetas {
       display: grid;
@@ -517,7 +590,7 @@
 
     /* ================= BLOQUE DECISIÓN FINAL (3 BOTONES) ================= */
     .decision-contenedor {
-      margin-top: 22px;
+      margin-top: 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -592,7 +665,7 @@
     }
 
     .btn-whatsapp-extra {
-      display: inline-flex;
+      display: none; /* Oculto por defecto hasta confirmar respuesta */
       align-items: center;
       justify-content: center;
       min-height: 46px;
@@ -626,7 +699,7 @@
       border: 1px solid var(--borde);
       background: #fff;
       font-family: inherit;
-      font-size: 16px; /* Evita auto-zoom en iPhone Safari */
+      font-size: 16px;
       color: var(--texto-principal);
     }
 
@@ -780,6 +853,7 @@
     <span id="titulo-cancion-ui">Nuestra canción</span>
   </div>
   <audio id="audio-fondo" loop preload="auto"></audio>
+  <audio id="audio-voz" preload="auto"></audio>
 
   <!-- CONTENIDO PRINCIPAL -->
   <main class="app-wrapper">
@@ -840,8 +914,24 @@
           <p class="nota-razon" id="tarjeta-nota"></p>
         </div>
 
-        <!-- Contenedor dinámico para la decisión final (paso 102) -->
+        <!-- Contenedor dinámico para la carta final (paso 102) -->
         <div id="bloque-decision-final" style="display: none;">
+          
+          <!-- Foto estilo Polaroid (se muestra si pones URL_FOTO_POLAROID) -->
+          <div class="polaroid-marco" id="contenedor-polaroid" style="display: none;">
+            <img id="img-polaroid" src="" alt="Nuestro recuerdo" />
+            <p class="polaroid-pie" id="texto-pie-polaroid">07.12.25 — 07.12.26 • Un año contigo</p>
+          </div>
+
+          <!-- Botón para reproducir nota de voz (se muestra si pones URL_AUDIO_VOZ) -->
+          <div class="nota-voz-box" id="contenedor-nota-voz" style="display: none;">
+            <button type="button" class="btn-nota-voz" id="btn-reproducir-voz">
+              <span id="icono-voz">🎙️</span>
+              <span id="texto-btn-voz">Escuchar lo que quiero decirte</span>
+            </button>
+            <span class="nota-voz-hint">Al reproducirlo se pausará la música de fondo</span>
+          </div>
+
           <div class="decision-contenedor" id="botones-decision">
             <button type="button" class="btn-decision opcion-si" data-opcion="si">
               Sí, quiero intentarlo contigo ❤️
@@ -857,7 +947,7 @@
           <div class="respuesta-final-box" id="caja-respuesta-final">
             <h3 id="respuesta-titulo"></h3>
             <p id="respuesta-mensaje"></p>
-            <a id="link-whatsapp-final" class="btn-whatsapp-extra" href="#" target="_blank" rel="noopener" style="display: none;">
+            <a id="link-whatsapp-final" class="btn-whatsapp-extra" href="#" target="_blank" rel="noopener">
               Contármelo por WhatsApp
             </a>
           </div>
@@ -900,14 +990,19 @@
     const FECHA_ANIVERSARIO = '2025-12-07T00:00:00';
     const DESTINATARIA = 'Para mi amor';
 
-    // 1. Pega aquí el enlace de tu archivo MP3 en Dropbox (aunque termine en ?dl=0)
+    // 1. Canción de fondo (Dropbox)
     const URL_CANCION_DROPBOX = 'https://www.dropbox.com/scl/fi/tfbgpcmvbxmjjm9ixt0jz/The-Beatles-Here-Comes-The-Sun.mp3?rlkey=q7wopqd2vd0ft5yjsad7u0ve1&st=zsf1mkxa&dl=0';
-    const TITULO_CANCION = 'Heres Comes The Sun';
+    const TITULO_CANCION = 'Here Comes The Sun ❤️';
 
-    // 2. Pega aquí tu URL de Formspree (ej: 'https://formspree.io/f/tu_codigo') para recibir aviso al correo
+    // 2. Foto Polaroid en la carta final (pon 'foto.jpg' si la subes a tu repo de GitHub, o un link de Dropbox)
+    const URL_FOTO_POLAROID = 'https://www.dropbox.com/scl/fi/voc2fbmtah16nuqz9k8ci/b214647d-8262-4323-9407-bd4e9dfbe6bb.jpg?rlkey=azw62fltam1bd52p3rg80saai&st=v94b1wk6&dl=0';
+    const PIE_FOTO_POLAROID = '07.12.25 — 07.12.26 • Un año contigo';
+
+    // 3. Nota de voz en la carta final (pon 'voz.mp3' si la subes a tu repo de GitHub, o un link de Dropbox)
+    const URL_AUDIO_VOZ = 'https://www.dropbox.com/scl/fi/0fqa17170uln4lvx40bff/audio-aniversario.mp4?rlkey=1vpixtb48chbqx51xwqulrpcs&st=uvrxo12w&dl=0';
+
+    // 4. Formspree y WhatsApp
     const URL_NOTIFICACION_CORREO = 'https://formspree.io/f/mbgyjyzr';
-
-    // 3. (Opcional) Tu WhatsApp con lada internacional sin "+" (ej: '5215512345678')
     const TU_WHATSAPP = '5215530858312';
 
     /* =====================================================================
@@ -1022,25 +1117,56 @@
     document.getElementById('texto-destinataria').textContent = DESTINATARIA;
     document.getElementById('titulo-cancion-ui').textContent = TITULO_CANCION;
 
-    // 1. Sobre cerrado + Audio compatible con iOS Safari y Dropbox
+    function convertirLinkDropbox(url) {
+      if (!url) return '';
+      if (url.includes('dropbox.com')) {
+        return url
+          .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+          .replace(/[?&]dl=0/g, '')
+          .replace(/[?&]dl=1/g, '');
+      }
+      return url;
+    }
+
+    // Configurar foto Polaroid si existe URL
+    const contenedorPolaroid = document.getElementById('contenedor-polaroid');
+    const imgPolaroid = document.getElementById('img-polaroid');
+    const textoPiePolaroid = document.getElementById('texto-pie-polaroid');
+    const urlFotoFinal = convertirLinkDropbox(URL_FOTO_POLAROID);
+    if (urlFotoFinal) {
+      imgPolaroid.src = urlFotoFinal;
+      textoPiePolaroid.textContent = PIE_FOTO_POLAROID;
+      contenedorPolaroid.style.display = 'block';
+    }
+
+    // Configurar audio de voz y música de fondo con exclusión mutua
     const pantallaSobre = document.getElementById('pantalla-sobre');
     const sobreInteractivo = document.getElementById('sobre-interactivo');
     const btnSelloCera = document.getElementById('btn-sello-cera');
     const audioFondo = document.getElementById('audio-fondo');
     const btnMusica = document.getElementById('btn-musica');
+
+    const audioVoz = document.getElementById('audio-voz');
+    const contenedorNotaVoz = document.getElementById('contenedor-nota-voz');
+    const btnReproducirVoz = document.getElementById('btn-reproducir-voz');
+    const iconoVoz = document.getElementById('icono-voz');
+    const textoBtnVoz = document.getElementById('texto-btn-voz');
+
     let sobreAbierto = false;
     let musicaActiva = false;
+    let vozActiva = false;
     let audioCtx = null;
     let intervaloCajaMusical = null;
-
-    function convertirLinkDropbox(url) {
-      if (!url) return '';
-      return url.replace('www.dropbox.com', 'dl.dropboxusercontent.com').replace('?dl=0', '').replace('&dl=0', '');
-    }
 
     const urlAudioFinal = convertirLinkDropbox(URL_CANCION_DROPBOX);
     if (urlAudioFinal) {
       audioFondo.src = urlAudioFinal;
+    }
+
+    const urlVozFinal = convertirLinkDropbox(URL_AUDIO_VOZ);
+    if (urlVozFinal) {
+      audioVoz.src = urlVozFinal;
+      contenedorNotaVoz.style.display = 'block';
     }
 
     function iniciarCajaMusicalRespaldo() {
@@ -1069,7 +1195,35 @@
       } catch (e) {}
     }
 
+    function pausarVoz() {
+      if (!vozActiva && audioVoz.paused) return;
+      vozActiva = false;
+      try {
+        audioVoz.pause();
+      } catch (e) {}
+      btnReproducirVoz.classList.remove('reproduciendo');
+      iconoVoz.textContent = '🎙️';
+      textoBtnVoz.textContent = 'Escuchar lo que quiero decirte';
+    }
+
+    function activarVoz() {
+      if (!urlVozFinal) return;
+      pausarMusica(); // Detiene la música de fondo inmediatamente
+      vozActiva = true;
+      btnReproducirVoz.classList.add('reproduciendo');
+      iconoVoz.textContent = '⏸';
+      textoBtnVoz.textContent = 'Pausar mensaje de voz';
+      try {
+        audioVoz.play().catch(() => {
+          pausarVoz();
+        });
+      } catch (e) {
+        pausarVoz();
+      }
+    }
+
     function activarMusica() {
+      pausarVoz(); // Detiene el audio de voz si estaba sonando
       musicaActiva = true;
       btnMusica.textContent = '⏸';
       try {
@@ -1093,6 +1247,17 @@
     btnMusica.addEventListener('click', () => {
       if (musicaActiva) pausarMusica();
       else activarMusica();
+    });
+
+    btnReproducirVoz.addEventListener('click', () => {
+      if (vozActiva) pausarVoz();
+      else activarVoz();
+    });
+
+    // Cuando termina el audio de voz, vuelve a sonar la música de fondo
+    audioVoz.addEventListener('ended', () => {
+      pausarVoz();
+      activarMusica();
     });
 
     function abrirSobre(e) {
@@ -1131,9 +1296,9 @@
     actualizarContador();
     setInterval(actualizarContador, 1000);
 
-    // 3. Estado de tarjetas (0..99 = 100 razones, 100 = 1 razón para no intentarlo, 101 = Carta final)
+    // 3. Estado de tarjetas
     let pasoActual = 0;
-    const TOTAL_PASOS = RAZONES.length + 2; // 102 pasos
+    const TOTAL_PASOS = RAZONES.length + 2;
     let favoritas = JSON.parse(localStorage.getItem('razones_favoritas_v1') || '[]');
 
     const tarjetaPrincipal = document.getElementById('tarjeta-principal');
@@ -1154,6 +1319,11 @@
       bloqueDecisionFinal.style.display = 'none';
       btnFavActual.style.display = 'flex';
 
+      // Si sale de la carta final y estaba sonando la voz, la pausa
+      if (pasoActual !== RAZONES.length + 1 && vozActiva) {
+        pausarVoz();
+      }
+
       const pct = Math.round(((pasoActual + 1) / TOTAL_PASOS) * 100);
       barraProgreso.style.width = pct + '%';
       indicadorPorcentaje.textContent = pct + '%';
@@ -1169,7 +1339,6 @@
         btnSiguiente.textContent = pasoActual === RAZONES.length - 1 ? 'Continuar →' : 'Siguiente →';
         btnSiguiente.disabled = false;
       } else if (pasoActual === RAZONES.length) {
-        // Paso 101: 1 razón para no volverlo a intentar
         tarjetaPrincipal.classList.add('modo-advertencia');
         btnFavActual.style.display = 'none';
         indicadorPaso.textContent = 'Antes de llegar al final...';
@@ -1180,7 +1349,6 @@
         btnSiguiente.textContent = 'Ir a la carta final →';
         btnSiguiente.disabled = false;
       } else {
-        // Paso 102: Carta final y 3 botones
         tarjetaPrincipal.classList.add('modo-final');
         btnFavActual.style.display = 'none';
         indicadorPaso.textContent = 'Regalo especial • Primer aniversario';
@@ -1226,7 +1394,6 @@
       renderizarPaso();
     });
 
-    // Soporte swipe táctil en iPhone
     let touchStartX = 0;
     tarjetaPrincipal.addEventListener('touchstart', e => {
       touchStartX = e.changedTouches[0].screenX;
@@ -1245,7 +1412,7 @@
       }
     }, { passive: true });
 
-    // 4. Sistema de 3 botones + Modal de confirmación + Aviso Formspree
+    // 4. Sistema de 3 botones + Modal de confirmación + Aviso Formspree + WhatsApp oculto hasta confirmar
     const modalConfirmacion = document.getElementById('modal-confirmacion');
     const modalTitulo = document.getElementById('modal-titulo');
     const modalDescripcion = document.getElementById('modal-descripcion');
@@ -1326,6 +1493,7 @@
 
     btnConfirmarModal.addEventListener('click', () => {
       if (!opcionSeleccionada) return;
+      btnConfirmarModal.disabled = true;
       const cfg = CONFIG_OPCIONES[opcionSeleccionada];
       modalConfirmacion.classList.remove('abierto');
 
